@@ -1,0 +1,164 @@
+<section id="budget-app-wireframe" aria-label="Budget app wireframe">
+  <style>
+    #budget-app-wireframe {
+      color-scheme: light dark;
+      --page-ink: light-dark(#252a28, #e3e9e5);
+      --phone: light-dark(#f7f8f7, #202622);
+      --phone-rule: light-dark(#aeb9b2, #58645d);
+      --screen: #101b14;
+      --readout: #a9e8b8;
+      --button: light-dark(#dce8df, #334a3b);
+      color: var(--page-ink);
+      font: 14px/1.45 system-ui, sans-serif;
+      display: grid;
+      gap: 20px;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+    #budget-app-wireframe h3, #budget-app-wireframe p { margin: 0; }
+    #budget-app-wireframe h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    #budget-app-wireframe [hidden] { display: none; }
+    #budget-app-wireframe .display {
+      background: var(--screen);
+      color: var(--readout);
+      border: 1px solid #4a7256;
+      box-sizing: border-box;
+      min-height: 186px;
+      aspect-ratio: 2;
+      padding: 13px 16px;
+      display: grid;
+      align-content: start;
+      gap: 7px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    #budget-app-wireframe .remaining { margin-block: 12px; font-weight: 700; }
+    #budget-app-wireframe .category-rows { margin: 0; }
+    #budget-app-wireframe .category-rows div { display: flex; justify-content: space-between; gap: 8px; }
+    #budget-app-wireframe dd { margin: 0; }
+    #budget-app-wireframe .phone { padding: 12px; background: var(--phone); border: 1px solid var(--phone-rule); border-radius: 12px; }
+    #budget-app-wireframe form { display: grid; gap: 8px; }
+    #budget-app-wireframe label { display: grid; gap: 3px; }
+    #budget-app-wireframe input, #budget-app-wireframe select, #budget-app-wireframe button {
+      box-sizing: border-box;
+      color: var(--page-ink);
+      background: var(--phone);
+      border: 1px solid var(--phone-rule);
+      border-radius: 5px;
+      padding: 5px 8px;
+      min-height: 34px;
+      font: inherit;
+    }
+    #budget-app-wireframe input, #budget-app-wireframe select { min-width: 0; width: 100%; }
+    #budget-app-wireframe button { cursor: pointer; }
+    #budget-app-wireframe button[type=submit] { background: var(--button); }
+    #budget-app-wireframe .below { margin-top: 8px; }
+    #budget-app-wireframe hr { border: 0; border-top: 1px solid var(--phone-rule); margin: 12px 0; }
+    #budget-app-wireframe output:not(:empty) { display: block; margin-top: 8px; }
+    @media (max-width: 560px) { #budget-app-wireframe { grid-template-columns: minmax(0, 1fr); } }
+    @media (pointer: coarse) { #budget-app-wireframe input, #budget-app-wireframe select, #budget-app-wireframe button { min-height: 44px; font-size: 16px; } }
+  </style>
+  <section aria-labelledby="budget-wireframe-glasses">
+    <h3 id="budget-wireframe-glasses">Glasses · 576 × 288</h3>
+    <div class="display" aria-live="polite">
+      <div data-screen="summary">
+        <p>MONTHLY BUDGET</p>
+        <p class="remaining" data-remaining>$760 remaining</p>
+        <p><span data-gauge aria-hidden="true">━━━━━━────</span> <span data-percent>62% spent</span></p>
+        <p data-spending>$1,240 spent of $2,000</p>
+      </div>
+      <div data-screen="categories" hidden>
+        <p>SPENDING BY CATEGORY</p>
+        <dl class="category-rows">
+          <div><dt>Groceries</dt><dd data-category="Groceries">$420</dd></div>
+          <div><dt>Bills</dt><dd data-category="Bills">$360</dd></div>
+          <div><dt>Transport</dt><dd data-category="Transport">$180</dd></div>
+          <div><dt>Eating Out</dt><dd data-category="Eating Out">$140</dd></div>
+          <div><dt>Shopping</dt><dd data-category="Shopping">$100</dd></div>
+          <div><dt>Other</dt><dd data-category="Other">$40</dd></div>
+        </dl>
+        <p data-total>Total $1,240</p>
+      </div>
+    </div>
+    <button type="button" class="below" data-toggle>Tap to view categories</button>
+  </section>
+  <section aria-labelledby="budget-wireframe-phone">
+    <h3 id="budget-wireframe-phone">Phone</h3>
+    <div class="phone">
+      <form data-budget>
+        <label>Monthly budget ($)<input name="budget" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" value="2000" required></label>
+        <button type="submit">Save budget</button>
+      </form>
+      <hr>
+      <form data-expense aria-label="Add expense">
+        <label>Expense amount ($)<input name="amount" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" value="84" required></label>
+        <label>Category<select name="category" required>
+          <option>Groceries</option><option>Bills</option><option>Transport</option>
+          <option>Eating Out</option><option>Shopping</option><option>Other</option>
+        </select></label>
+        <button type="submit">Add expense</button>
+      </form>
+      <output aria-live="polite"></output>
+    </div>
+  </section>
+</section>
+<script>
+  (() => {
+    const root = document.getElementById('budget-app-wireframe');
+    const find = selector => root.querySelector(selector);
+    const categoryRows = [...root.querySelectorAll('[data-category]')];
+    const totals = new Map([
+      ['Groceries', 42000], ['Bills', 36000], ['Transport', 18000],
+      ['Eating Out', 14000], ['Shopping', 10000], ['Other', 4000],
+    ]);
+    const currency = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2,
+    });
+    const money = cents => currency.format(cents / 100);
+    const budgetForm = find('[data-budget]');
+    const expenseForm = find('[data-expense]');
+    const feedback = find('output');
+    let budget = 200000;
+
+    function render() {
+      const spent = [...totals.values()].reduce((sum, amount) => sum + amount, 0);
+      const remaining = budget - spent;
+      const ratio = spent / budget;
+      const filled = Math.min(10, Math.round(ratio * 10));
+      find('[data-remaining]').textContent = remaining < 0
+        ? `${money(-remaining)} over budget`
+        : `${money(remaining)} remaining`;
+      find('[data-gauge]').textContent = '━'.repeat(filled) + '─'.repeat(10 - filled);
+      find('[data-percent]').textContent = `${Math.round(ratio * 100)}% spent`;
+      find('[data-spending]').textContent = `${money(spent)} spent of ${money(budget)}`;
+      find('[data-total]').textContent = `Total ${money(spent)}`;
+      for (const row of categoryRows) row.textContent = money(totals.get(row.dataset.category));
+    }
+
+    const toggle = find('[data-toggle]');
+    const summary = find('[data-screen="summary"]');
+    const categories = find('[data-screen="categories"]');
+    toggle.addEventListener('click', () => {
+      summary.hidden = !summary.hidden;
+      categories.hidden = !summary.hidden;
+      toggle.textContent = summary.hidden ? 'Tap to return to budget' : 'Tap to view categories';
+    });
+
+    budgetForm.addEventListener('submit', event => {
+      event.preventDefault();
+      budget = Math.round(budgetForm.elements.budget.valueAsNumber * 100);
+      render();
+      feedback.textContent = 'Monthly budget updated.';
+    });
+
+    expenseForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const amount = Math.round(expenseForm.elements.amount.valueAsNumber * 100);
+      const category = expenseForm.elements.category.value;
+      totals.set(category, totals.get(category) + amount);
+      render();
+      feedback.textContent = `${money(amount)} added to ${category}.`;
+      expenseForm.elements.amount.value = '';
+    });
+  })();
+</script>
