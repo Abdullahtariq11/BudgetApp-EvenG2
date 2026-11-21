@@ -18,7 +18,7 @@ const mainText = new TextContainerProperty({
   paddingLength: 4,
   containerID: 1,
   containerName: 'main',
-  content: 'Hello from G2!\nTap to count · double-tap to exit.',
+  content: 'Monthly Budget!\n\nLet\'s track your expenses and savings.',
   isEventCapture: 1,
 })
 
