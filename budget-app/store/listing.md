@@ -1,19 +1,19 @@
 # Even Hub listing
 
-**Name:** Glance Budget (must match `name` in `app.json`)
+**Name:** Bitanry Budget (must match `name` in `app.json`)
 
-**Tagline:** See what you have left before you spend
+**Tagline:** Your budget, at a glance
 
 **Description**
 
-Glance Budget shows what you have left this month, right on your glasses. Set a limit for each category on your phone. Each category then shows a progress bar and the amount left.
+Bitanry Budget shows what you have left this month, right on your glasses. Set a limit for each category on your phone. Each category then shows a progress bar and the amount left.
 
 - Six categories: Groceries, Dining, Shopping, Utilities, Transport and Other
 - Add an expense on the glasses with taps and swipes, or on your phone
 - See what you would have left before you save an expense
 - Edit or delete expenses and look back at past months on your phone
 
-Amounts are shown in Canadian dollars. Glance Budget doesn't connect to your bank and doesn't give financial advice.
+Amounts are shown in Canadian dollars. Bitanry Budget doesn't connect to your bank and doesn't give financial advice.
 
 **How to use it on the glasses**
 

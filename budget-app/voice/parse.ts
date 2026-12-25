@@ -76,7 +76,7 @@ export function describe(category: Category, balance: Balance | undefined) {
   return balance.remaining < 0 ? `${category} is ${money(-balance.remaining)} over.` : `${category} has ${money(balance.remaining)} left.`
 }
 
-const openApp = 'Open Glance Budget once so I can see your budget.'
+const openApp = 'Open Bitanry Budget once so I can see your budget.'
 const help = 'Try "add 12 dollars for lunch", "can I afford 89 dollars of shopping", or "how much is left for dining".'
 
 export function understand(message: string, balances: Balances, draft: Draft = {}): Reply {
