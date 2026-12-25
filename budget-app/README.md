@@ -1,4 +1,4 @@
-# Budget App for Even G2
+# Glance Budget for Even G2
 
 Set a monthly limit per category and record expenses in the phone interface. The glasses show what is left in each category with a progress bar, plus the month's total. You can add expenses on the phone or on the glasses. Double-tap the glasses dashboard to open the system exit confirmation.
 
@@ -12,7 +12,7 @@ Double-tap goes back a step. Glasses expenses are whole dollars dated today; edi
 
 ## Add an expense by voice with Even AI
 
-`npm run dev` also starts a small voice server on your Mac and prints a URL and token. In the Even App, go to Even AI > Settings > Agent configuration > Custom agent, enter both, save, then tap the agent to select it. Open Budget App once so it can report your balances.
+`npm run dev` also starts a small voice server on your Mac and prints a URL and token. In the Even App, go to Even AI > Settings > Agent configuration > Custom agent, enter both, save, then tap the agent to select it. Open Glance Budget once so it can report your balances.
 
 Then ask Even AI things like "add 12 dollars for lunch", "can I afford 89 dollars of shopping", "how much is left for dining" or "undo".
 

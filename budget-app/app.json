@@ -1,7 +1,7 @@
 {
   "package_id": "com.abdullahtariq.budgetapp",
   "edition": "202601",
-  "name": "Budget App",
+  "name": "Glance Budget",
   "version": "1.0.0",
   "min_sdk_version": "0.0.16",
   "entrypoint": "index.html",
