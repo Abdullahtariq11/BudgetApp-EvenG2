@@ -1,0 +1,42 @@
+# Even Hub listing
+
+**Name:** Budget App (must match `name` in `app.json`)
+
+**Tagline:** See what you have left before you spend
+
+**Description**
+
+Budget App shows what you have left this month, right on your glasses. Set a limit for each category on your phone. Each category then shows a progress bar and the amount left.
+
+- Six categories: Groceries, Dining, Shopping, Utilities, Transport and Other
+- Add an expense on the glasses with taps and swipes, or on your phone
+- See what you would have left before you save an expense
+- Edit or delete expenses and look back at past months on your phone
+
+Amounts are shown in Canadian dollars. Budget App doesn't connect to your bank and doesn't give financial advice.
+
+**How to use it on the glasses**
+
+1. Tap to start, swipe to a category, then tap.
+2. Swipe up or down to an amount, then tap.
+3. Swipe to change it by $1, then tap to save.
+4. Double-tap to go back a step, or to exit from the main screen.
+
+**Release notes (1.0.0)**
+
+Set monthly limits by category, see what's left on your glasses, and add expenses with taps and swipes.
+
+**Search tags:** budget, expenses, spending, money
+
+## Privacy answers
+
+- Permissions: none.
+- Data collected by the developer: none. The app makes no network requests of its own and has no accounts, ads or analytics.
+- Data stored: monthly limits and expenses (amount, category, date and optional note), saved through the Even Realities App's local storage.
+- Data shared with third parties: none.
+- Deleting data: delete an expense in the app. Uninstalling may not remove saved data, so check this on your phone before you promise it.
+
+## Files
+
+- `icon-24x24.png`: black and white store icon
+- `screenshot-1` to `screenshot-4`: 576 x 288, taken in the simulator with sample data

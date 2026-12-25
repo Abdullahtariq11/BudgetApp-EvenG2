@@ -2,34 +2,80 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
-    <title>Even Hub Minimal</title>
-    <style>
-      html, body {
-        margin: 0;
-        height: 100%;
-        /* ER brand dark-theme surface (#232323) + Neutral-200 text (#E5E5E5). */
-        background: #232323;
-        color: #E5E5E5;
-        font: 14px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-        /* Kill WebView zoom + iOS auto-sizing + rubber-band scroll. */
-        touch-action: manipulation;
-        -webkit-text-size-adjust: 100%;
-        overscroll-behavior: none;
-      }
-      #app {
-        display: flex;
-        height: 100%;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        box-sizing: border-box;
-        text-align: center;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111713" />
+    <title>Budget App</title>
   </head>
   <body>
-    <div id="app">Companion app is running. Check the glasses display.</div>
+    <main class="shell">
+      <header class="masthead">
+        <h1>Budget App</h1>
+        <p id="connection" class="connection" role="status">Connecting to Even Hub…</p>
+      </header>
+
+      <section class="dashboard" aria-labelledby="summary-title">
+        <div class="overview">
+          <div class="section-heading">
+            <h2 id="summary-title">Monthly budget</h2>
+            <label class="month-control">Month
+              <input id="month" type="month" pattern="[1-9][0-9]{3}-(0[1-9]|1[0-2])" placeholder="YYYY-MM" required />
+            </label>
+          </div>
+          <p id="balance" class="balance">—</p>
+          <p id="balance-label" class="balance-label">Remaining</p>
+          <div id="usage" class="usage" hidden>
+            <progress id="progress" max="100" value="0" aria-label="Budget spent"></progress>
+            <span id="percent"></span>
+          </div>
+          <p id="spending" class="spending"></p>
+        </div>
+        <div class="breakdown">
+          <h2>By category</h2>
+          <dl id="categories"></dl>
+        </div>
+      </section>
+
+      <p id="message" class="message" role="status" hidden></p>
+      <button id="retry" class="secondary" type="button" hidden>Retry loading</button>
+
+      <section class="workspace" aria-label="Manage budget and expenses">
+        <div class="controls">
+          <form id="budget-form" class="panel">
+            <fieldset disabled>
+              <legend>Set category limits</legend>
+              <p class="optional">Limits for <span id="budget-month"></span> (CAD). Later months use them until you change them.</p>
+              <div id="limits" class="limits"></div>
+              <button type="submit">Save limits</button>
+            </fieldset>
+          </form>
+
+          <form id="expense-form" class="panel">
+            <fieldset disabled>
+              <legend id="expense-title">Add expense</legend>
+              <div class="fields">
+                <label>Amount (CAD)<input id="amount" name="amount" inputmode="decimal" placeholder="0.00" required /></label>
+                <div class="category-field"><label for="category">Category</label><select id="category" name="category" required></select></div>
+              </div>
+              <label>Date<input id="date" name="date" type="date" required /></label>
+              <label>Note <span class="optional">(optional)</span><input id="note" name="note" maxlength="80" placeholder="What was it for?" /></label>
+              <div class="actions">
+                <button id="save-expense" type="submit">Add expense</button>
+                <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+
+        <section class="ledger panel" aria-labelledby="expenses-title">
+          <div class="section-heading">
+            <h2 id="expenses-title">Expenses</h2>
+            <span id="expense-count" class="optional"></span>
+          </div>
+          <p id="empty" class="empty">Loading expenses…</p>
+          <ul id="expenses"></ul>
+        </section>
+      </section>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
