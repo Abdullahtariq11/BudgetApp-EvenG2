@@ -43,10 +43,24 @@ function send(response: ServerResponse, status: number, body: unknown) {
   response.end(JSON.stringify(body))
 }
 
+// Added to the phone page only while this server runs, because voice doesn't work without it.
+const help = `<details class="panel help">
+        <summary>How to talk to Even AI</summary>
+        <p>First, open Even AI and select your budget agent. Then say things like:</p>
+        <ul>
+          <li><strong>"Add 12 dollars for lunch"</strong> to save an expense</li>
+          <li><strong>"Can I afford 89 dollars of shopping?"</strong> before you buy</li>
+          <li><strong>"How much is left for dining?"</strong> to check a category</li>
+          <li><strong>"Undo"</strong> to remove the last expense you said</li>
+        </ul>
+        <p>Your Mac must be awake with <strong>npm run dev</strong> running, on the same Wi-Fi as your phone. Terminal shows the URL and token to enter in Even AI &gt; Settings &gt; Agent configuration.</p>
+      </details>`
+
 export function voice(): Plugin {
   return {
     name: 'budget-voice',
     apply: 'serve',
+    transformIndexHtml: html => html.replace('<!-- voice-help -->', help),
     configureServer(server) {
       const saved = load()
       const save = () => {

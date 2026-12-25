@@ -132,6 +132,7 @@ export function glassesDashboard(
   let note = ''
   const shown = new Map<number, string>()
   let sending = false
+  let failures = 0
   const unsubscribe = bridge.onEvenHubEvent(event => {
     const source = event.textEvent ?? event.sysEvent
     if (!source) return
@@ -258,9 +259,12 @@ export function glassesDashboard(
         try {
           await sendText(glassesText(summary, entry, note))
           await sendBars(summary)
+          failures = 0
           if (!closed) onStatus('Glasses display active')
         } catch {
           if (!closed) onStatus('Glasses display unavailable')
+          // A weak connection can drop a message, so try again a few times.
+          if (++failures <= 5) window.setTimeout(update, 1000 * failures)
         }
       }
     } finally {

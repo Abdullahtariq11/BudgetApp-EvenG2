@@ -22,7 +22,7 @@ Amounts are shown in Canadian dollars. Bitanry Budget doesn't connect to your ba
 3. Swipe to change it by $1, then tap to save.
 4. Double-tap to go back a step, or to exit from the main screen.
 
-**Release notes (1.0.0)**
+**Release notes (1.0.1)**
 
 Set monthly limits by category, see what's left on your glasses, and add expenses with taps and swipes.
 
@@ -34,9 +34,11 @@ Set monthly limits by category, see what's left on your glasses, and add expense
 - Data collected by the developer: none. The app makes no network requests of its own and has no accounts, ads or analytics.
 - Data stored: monthly limits and expenses (amount, category, date and optional note), saved through the Even Realities App's local storage.
 - Data shared with third parties: none.
-- Deleting data: delete an expense in the app. Uninstalling may not remove saved data, so check this on your phone before you promise it.
+- Deleting data: delete an expense in the app. Even Hub says an app's local storage is cleared when the app is uninstalled.
 
 ## Files
 
-- `icon-24x24.png`: black and white store icon
+- `icon-24x24.png`: store icon, a piggy bank in #F4F4F4 on a transparent background, as the portal requires
+- `icon-drawing-guide.png`: the same icon as a numbered 24 x 24 grid, for the portal's pixel editor
+- `icon-coin-24x24.png` and `icon-coin-drawing-guide.png`: a dollar coin, as an alternative
 - `screenshot-1` to `screenshot-4`: 576 x 288, taken in the simulator with sample data
