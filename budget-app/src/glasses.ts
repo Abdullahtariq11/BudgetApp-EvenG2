@@ -5,6 +5,7 @@ import {
   ImageRawDataUpdate,
   ImageRawDataUpdateResult,
   OsEventTypeList,
+  RebuildPageContainer,
   TextContainerProperty,
   TextContainerUpgrade,
   waitForEvenAppBridge,
@@ -48,6 +49,15 @@ export async function findEvenBridge() {
     })
   }
   return hasEvenHost() ? waitForEvenAppBridge() : null
+}
+
+// The connection to the glasses or phone can stop answering, and waiting forever would freeze the app.
+export function withTimeout<T>(call: Promise<T>, milliseconds = 8000): Promise<T> {
+  let timer: number
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error('No answer')), milliseconds)
+  })
+  return Promise.race([call, timeout]).finally(() => window.clearTimeout(timer))
 }
 
 const compactAmount = new Intl.NumberFormat('en-CA', { notation: 'compact', maximumFractionDigits: 1 })
@@ -123,8 +133,11 @@ async function drawBars(rows: CategorySummary[], width: number, height: number) 
     const middle = Math.floor((index + 0.5) * lineHeight)
     context.fillRect(0, middle - line / 2, width, line)
     if (ratio <= 0) return
+    const bar = [0, middle - thickness / 2, Math.max(thickness, Math.min(1, ratio) * width), thickness] as const
     context.beginPath()
-    context.roundRect(0, middle - thickness / 2, Math.max(thickness, Math.min(1, ratio) * width), thickness, 4)
+    // Older phones can't draw rounded corners.
+    if ('roundRect' in context) context.roundRect(...bar, 4)
+    else (context as CanvasRenderingContext2D).rect(...bar)
     context.fill()
   })
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
@@ -139,6 +152,7 @@ export function glassesDashboard(
 ) {
   let started = false
   let closed = false
+  let lost = false
   let current: Summary | undefined
   let changed = false
   let entry: Entry | undefined
@@ -151,12 +165,20 @@ export function glassesDashboard(
     if (!source) return
     // A single tap is event 0, which can arrive with its type left out.
     const type = source.eventType ?? OsEventTypeList.CLICK_EVENT
-    if (type === OsEventTypeList.SYSTEM_EXIT_EVENT || type === OsEventTypeList.ABNORMAL_EXIT_EVENT) {
+    if (type === OsEventTypeList.SYSTEM_EXIT_EVENT) {
       closed = true
       unsubscribe()
       onStatus('Glasses display closed')
+    } else if (type === OsEventTypeList.ABNORMAL_EXIT_EVENT) {
+      // The connection dropped. Stop sending until the app is back on the glasses.
+      lost = true
+      started = false
+      if (entry?.step !== 'saving') entry = undefined
+      onStatus('Glasses disconnected')
     } else if (type === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
       // Send everything again after Even AI or another screen covered the app.
+      lost = false
+      failures = 0
       shown.clear()
       update()
     } else if (started && current && entry?.step !== 'saving') {
@@ -168,7 +190,7 @@ export function glassesDashboard(
   })
 
   function update() {
-    if (closed || !current) return
+    if (closed || lost || !current) return
     changed = true
     if (!sending) void send()
   }
@@ -189,7 +211,9 @@ export function glassesDashboard(
     note = ''
     if (!entry) {
       void bridge.shutDownPageContainer(1).catch(() => onStatus('Could not open exit confirmation'))
-    } else if (entry.step === 'category') entry = undefined
+      return
+    }
+    if (entry.step === 'category') entry = undefined
     else if (entry.step === 'amount') entry = { ...entry, step: 'category' }
     else entry = { ...entry, step: 'amount', amount: roughAmount(entry.amount) }
     update()
@@ -211,7 +235,7 @@ export function glassesDashboard(
     entry = { ...adding, step: 'saving' }
     update()
     const cents = adding.amount * 100
-    if (await addExpense(category, cents)) {
+    if (await addExpense(category, cents).catch(() => false)) {
       entry = undefined
       note = `Added ${displayMoney(cents)} to ${category}`
     } else {
@@ -224,22 +248,28 @@ export function glassesDashboard(
   async function sendText(content: ReturnType<typeof glassesText>) {
     const keys = Object.keys(text) as (keyof typeof text)[]
     if (!started) {
-      const result = await bridge.createStartUpPageContainer(new CreateStartUpPageContainer({
+      const page = {
         containerTotalNum: keys.length + bars.length,
         textObject: keys.map(key => new TextContainerProperty({
           ...text[key], paddingLength: padding, content: content[key], isEventCapture: key === 'names' ? 1 : 0,
         })),
         imageObject: bars.map(({ first, ...container }) => new ImageContainerProperty(container)),
-      }))
-      if (result !== 0) throw new Error(`Glasses startup failed (${result})`)
+      }
+      // The glasses create a page only once. If the phone reloaded this app, that page is still there, so replace it.
+      const created = await withTimeout(bridge.createStartUpPageContainer(new CreateStartUpPageContainer(page))).catch(() => undefined)
+      if (created !== 0 && !await withTimeout(bridge.rebuildPageContainer(new RebuildPageContainer(page)))) {
+        throw new Error(`Glasses startup failed (${created})`)
+      }
+      if (lost) return
       started = true
+      shown.clear()
       keys.forEach(key => shown.set(text[key].containerID, content[key]))
       return
     }
     for (const key of keys) {
       const { containerID, containerName } = text[key]
-      if (closed || shown.get(containerID) === content[key]) continue
-      if (!await bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: content[key] }))) {
+      if (closed || lost || shown.get(containerID) === content[key]) continue
+      if (!await withTimeout(bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID, containerName, content: content[key] })))) {
         throw new Error('Glasses update failed')
       }
       shown.set(containerID, content[key])
@@ -251,10 +281,9 @@ export function glassesDashboard(
     for (const { first, containerID, containerName, width, height } of bars) {
       const rows = summary.byCategory.slice(first, first + 3)
       const key = JSON.stringify(rows.map(row => row.ratio))
-      if (closed || shown.get(containerID) === key) continue
-      const result = await bridge.updateImageRawData(new ImageRawDataUpdate({
-        containerID, containerName, imageData: await drawBars(rows, width, height),
-      }))
+      if (closed || lost || shown.get(containerID) === key) continue
+      const imageData = await drawBars(rows, width, height)
+      const result = await withTimeout(bridge.updateImageRawData(new ImageRawDataUpdate({ containerID, containerName, imageData })))
       if (result !== ImageRawDataUpdateResult.success) throw new Error(`Glasses image failed (${result})`)
       shown.set(containerID, key)
     }
@@ -263,16 +292,16 @@ export function glassesDashboard(
   async function send() {
     sending = true
     try {
-      while (!closed && changed && current) {
+      while (!closed && !lost && changed && current) {
         changed = false
         const summary = current
         try {
           await sendText(glassesText(summary, entry, note))
           await sendBars(summary)
           failures = 0
-          if (!closed) onStatus('Glasses display active')
+          if (!closed && !lost) onStatus('Glasses display active')
         } catch {
-          if (!closed) onStatus('Glasses display unavailable')
+          if (!closed && !lost) onStatus('Glasses display unavailable')
           // A weak connection can drop a message, so try again a few times.
           if (++failures <= 5) window.setTimeout(update, 1000 * failures)
         }

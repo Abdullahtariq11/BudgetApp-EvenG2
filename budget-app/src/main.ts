@@ -4,7 +4,7 @@ import {
   money, monthLabel, newExpenseId, parseAmount, readBudget, readVersion1, summarize,
   type BudgetData, type Category, type CategorySummary, type Expense, type Limits, type Summary,
 } from './budget'
-import { findEvenBridge, glassesDashboard } from './glasses'
+import { findEvenBridge, glassesDashboard, withTimeout } from './glasses'
 import { syncVoice, type Balances, type VoiceEntry } from './voice'
 import './style.css'
 
@@ -188,7 +188,9 @@ async function commit(next: BudgetData, confirmation: string, afterSave?: () => 
   return true
 }
 
-function addFromGlasses(category: Category, cents: number) {
+async function addFromGlasses(category: Category, cents: number) {
+  // Wait for a save that's already running, such as a voice expense.
+  while (saving) await new Promise(resolve => window.setTimeout(resolve, 100))
   refreshDate()
   const expense = { id: newExpenseId(), category, cents, date: localDate(), note: '' }
   return commit({ ...data, expenses: [...data.expenses, expense] }, `${money(cents)} added to ${category} from your glasses.`)
@@ -282,15 +284,15 @@ resetExpense()
 
 async function start() {
   const connection = element('connection')
-  const bridge = await findEvenBridge()
-  if (bridge) display = glassesDashboard(bridge, label => { connection.textContent = label }, addFromGlasses)
   try {
+    const bridge = await findEvenBridge()
+    if (bridge) display = glassesDashboard(bridge, label => { connection.textContent = label }, addFromGlasses)
     if (bridge) {
       connection.textContent = 'Connecting to glasses…'
-      const saved = await bridge.getLocalStorage(storageKey)
-      data = saved ? readBudget(saved) : readVersion1(await bridge.getLocalStorage(oldStorageKey))
+      const saved = await withTimeout(bridge.getLocalStorage(storageKey))
+      data = saved ? readBudget(saved) : readVersion1(await withTimeout(bridge.getLocalStorage(oldStorageKey)))
       saveData = async next => {
-        if (!await bridge.setLocalStorage(storageKey, JSON.stringify(next))) throw new Error('Save failed')
+        if (!await withTimeout(bridge.setLocalStorage(storageKey, JSON.stringify(next)))) throw new Error('Save failed')
       }
     } else {
       connection.textContent = 'Browser preview · local data'
