@@ -5,8 +5,8 @@ Set a monthly limit per category and record expenses in the phone interface. The
 ## Add an expense on the glasses
 
 1. Tap to start, swipe to a category, then tap.
-2. Swipe up or down to a rough amount, then tap.
-3. Swipe to adjust it by $1, then tap to save.
+2. Swipe up or down to get close to the amount, in jumps like $10, $15, $20, then tap.
+3. Swipe to set the exact amount, $1 at a time, then tap to save.
 
 Double-tap goes back a step. Glasses expenses are whole dollars dated today; edit the cents, date or note on the phone.
 

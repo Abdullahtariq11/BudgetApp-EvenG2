@@ -62,17 +62,30 @@ function categoryAmount({ spent, remaining }: CategorySummary) {
 
 // Adding an expense: pick a category, pick a rough amount, then adjust it by $1 and save.
 type Entry = { step: 'category' | 'amount' | 'adjust' | 'saving', category: number, amount: number }
-const quickAmounts = [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 500]
+const quickAmounts = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 500]
 const startAmount = 10
-const roughAmount = (amount: number) => quickAmounts.filter(value => value <= amount).at(-1) ?? startAmount
+const roughAmount = (amount: number) => quickAmounts.filter(value => value <= amount).at(-1) ?? quickAmounts[0]
 const maxAmount = 999_999
 const homeHint = 'Tap to add an expense'
-const hints: Record<Entry['step'], string> = {
-  category: 'Swipe: category   Tap: next   Double-tap: cancel',
-  amount: 'Swipe up: more   Tap: next   Double-tap: back',
-  adjust: 'Swipe: $1 more or less   Tap: save   Double-tap: back',
-  saving: 'Saving...',
+
+function nextAmount({ step, amount }: Entry, up: 1 | -1) {
+  if (step === 'adjust') return Math.max(1, Math.min(maxAmount, amount + up))
+  return quickAmounts[quickAmounts.indexOf(amount) + up] ?? amount
 }
+
+// Shows the exact amount each swipe gives, because the first amount step jumps and the second moves by $1.
+function entryHint(entry: Entry) {
+  if (entry.step === 'saving') return 'Saving...'
+  if (entry.step === 'category') return 'Swipe: category   Tap: next   Double-tap: cancel'
+  const swipes = ([['Up', 1], ['Down', -1]] as const)
+    .map(([label, up]) => ({ label, amount: nextAmount(entry, up) }))
+    .filter(({ amount }) => amount !== entry.amount)
+    .map(({ label, amount }) => `${label}: ${displayMoney(amount * 100)}`)
+  return [...swipes, entry.step === 'adjust' ? 'Tap: save' : 'Tap: next', 'Double-tap: back'].join('   ')
+}
+
+const stepNames = { category: 'STEP 1 OF 3', amount: 'STEP 2 OF 3', adjust: 'STEP 3 OF 3', saving: 'STEP 3 OF 3' }
+const amountNames = { amount: 'About how much?', adjust: 'Exact amount:', saving: 'Exact amount:' }
 
 export function glassesText(summary: Summary, entry: Entry | undefined, note: string) {
   const { month, budget, remaining, byCategory } = summary
@@ -84,12 +97,12 @@ export function glassesText(summary: Summary, entry: Entry | undefined, note: st
   const total = budget === null || remaining === null ? 'Set limits on phone'
     : `${displayMoney(Math.abs(remaining))} ${remaining < 0 ? 'over' : 'left'} of ${displayMoney(budget)}`
   return {
-    month: entry ? 'ADD' : monthLabel(month).split(' ')[0].toUpperCase(),
+    month: entry ? stepNames[entry.step] : monthLabel(month).split(' ')[0].toUpperCase(),
     total: !entry ? total : entry.step === 'category' ? 'What did you spend on?'
-      : `${displayMoney(entry.amount * 100)} for ${byCategory[entry.category].name}`,
+      : `${amountNames[entry.step]} ${displayMoney(entry.amount * 100)}`,
     names: byCategory.map((item, index) => entry?.category === index ? `> ${item.name}` : item.name).join('\n'),
     amounts: rows.map(categoryAmount).join('\n'),
-    hint: note || (entry ? hints[entry.step] : homeHint),
+    hint: note || (entry ? entryHint(entry) : homeHint),
   }
 }
 
@@ -188,11 +201,8 @@ export function glassesDashboard(
     if (entry.step === 'category') {
       const count = summary.byCategory.length
       entry = { ...entry, category: (entry.category - up + count) % count }
-    } else if (entry.step === 'amount') {
-      const index = quickAmounts.indexOf(entry.amount) + up
-      entry = { ...entry, amount: quickAmounts[Math.max(0, Math.min(quickAmounts.length - 1, index))] }
     } else {
-      entry = { ...entry, amount: Math.max(1, Math.min(maxAmount, entry.amount + up)) }
+      entry = { ...entry, amount: nextAmount(entry, up) }
     }
     update()
   }

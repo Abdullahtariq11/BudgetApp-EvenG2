@@ -18,11 +18,11 @@ Amounts are shown in Canadian dollars. Bitanry Budget doesn't connect to your ba
 **How to use it on the glasses**
 
 1. Tap to start, swipe to a category, then tap.
-2. Swipe up or down to an amount, then tap.
-3. Swipe to change it by $1, then tap to save.
+2. Swipe up or down to get close to the amount, in jumps like $10, $15, $20, then tap.
+3. Swipe to set the exact amount, $1 at a time, then tap to save.
 4. Double-tap to go back a step, or to exit from the main screen.
 
-**Release notes (1.0.1)**
+**Release notes (1.0.2)**
 
 Set monthly limits by category, see what's left on your glasses, and add expenses with taps and swipes.
 
