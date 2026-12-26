@@ -8,6 +8,7 @@ import { findEvenBridge, glassesDashboard, withTimeout } from './glasses'
 import { syncVoice, type Balances, type VoiceEntry } from './voice'
 import './style.css'
 
+declare const __APP_VERSION__: string
 const storageKey = 'budget-app.v2'
 const oldStorageKey = 'budget-app.v1'
 const voiceKey = 'budget-app.voice'
@@ -277,6 +278,7 @@ for (const name of categories) {
   element('limits').append(label)
   limitInputs.set(name, input)
 }
+element('version').textContent = `Version ${__APP_VERSION__}`
 month.value = selectedMonth
 setControls()
 refreshDate()

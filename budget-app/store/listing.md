@@ -22,7 +22,7 @@ Amounts are shown in Canadian dollars. Bitanry Budget doesn't connect to your ba
 3. Swipe to set the exact amount, $1 at a time, then tap to save.
 4. Double-tap to go back a step, or to exit from the main screen.
 
-**Release notes (1.0.3)**
+**Release notes (1.0.4)**
 
 Set monthly limits by category, see what's left on your glasses, and add expenses with taps and swipes.
 

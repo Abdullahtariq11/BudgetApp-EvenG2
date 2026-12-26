@@ -82,6 +82,8 @@ button.secondary { border-color: var(--line); background: transparent; color: va
 .row-actions button { font-size: .85rem; }
 .empty { margin-top: .65rem; }
 
+.version { margin-top: 1rem; color: var(--muted); font-size: .8rem; text-align: center; }
+
 @media (max-width: 670px) {
   .dashboard, .workspace { grid-template-columns: minmax(0, 1fr); }
   .breakdown { border-inline-start: 0; border-top: 1px solid var(--line); }

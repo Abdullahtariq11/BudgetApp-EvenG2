@@ -86,12 +86,12 @@ function nextAmount({ step, amount }: Entry, up: 1 | -1) {
 // Shows the exact amount each swipe gives, because the first amount step jumps and the second moves by $1.
 function entryHint(entry: Entry) {
   if (entry.step === 'saving') return 'Saving...'
-  if (entry.step === 'category') return 'Swipe: category   Tap: next   Double-tap: cancel'
+  if (entry.step === 'category') return 'Swipe: move   Tap: choose   Double-tap: cancel'
   const swipes = ([['Up', 1], ['Down', -1]] as const)
     .map(([label, up]) => ({ label, amount: nextAmount(entry, up) }))
     .filter(({ amount }) => amount !== entry.amount)
     .map(({ label, amount }) => `${label}: ${displayMoney(amount * 100)}`)
-  return [...swipes, entry.step === 'adjust' ? 'Tap: save' : 'Tap: next', 'Double-tap: back'].join('   ')
+  return [...swipes, entry.step === 'adjust' ? 'Tap: save' : 'Tap: fine-tune', 'Double-tap: back'].join('   ')
 }
 
 const stepNames = { category: 'STEP 1 OF 3', amount: 'STEP 2 OF 3', adjust: 'STEP 3 OF 3', saving: 'STEP 3 OF 3' }
