@@ -1,42 +1,39 @@
-# Bitanry Budget for Even G2
+# Development notes
 
-Set a monthly limit per category and record expenses in the phone interface. The glasses show what is left in each category with a progress bar, plus the month's total. You can add expenses on the phone or on the glasses. Double-tap the glasses dashboard to open the system exit confirmation.
+For what the app does, setup and voice, see the [main README](../README.md).
 
-## Add an expense on the glasses
+## Commands
 
-1. Tap to start, swipe to a category, then tap.
-2. Swipe up or down to get close to the amount, in jumps like $10, $15, $20, then tap.
-3. Swipe to set the exact amount, $1 at a time, then tap to save.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app and the voice server on port 5173 |
+| `npm run simulate` | Opens the glasses simulator (run `npm run dev` first) |
+| `npm run build` | Checks types and builds to `dist/` |
+| `npm run pack` | Builds, then creates `budget-app.ehpk` for Even Hub |
 
-Double-tap goes back a step. Glasses expenses are whole dollars dated today; edit the cents, date or note on the phone.
+## Data
 
-## Add an expense by voice with Even AI
+- Limits and expenses are saved with the Even Hub SDK's storage. Opened in a normal browser, the phone page uses that browser's storage instead, so the two don't share data.
+- Limits belong to a month. A month without its own limits uses the most recent earlier ones.
+- The glasses always show the current month. The phone can open past months.
+- Data from version 0.1, which had one total per month, is converted on first launch. Expenses carry over, and limits need to be set again.
 
-`npm run dev` also starts a small voice server on your Mac and prints a URL and token. In the Even App, go to Even AI > Settings > Agent configuration > Custom agent, enter both, save, then tap the agent to select it. Open Bitanry Budget once so it can report your balances.
+## Glasses display
 
-Then ask Even AI things like "add 12 dollars for lunch", "can I afford 89 dollars of shopping", "how much is left for dining" or "undo".
+- The screen is 576 x 288 pixels in one colour. Text is sent as text, and the progress bars are sent as two small images.
+- Only the parts that changed are sent. Messages go one at a time, time out after 8 seconds and are retried.
+- The glasses create a page only once per launch. If the phone reloads the app, it replaces the existing page.
+- The simulator doesn't match the hardware exactly, so test on real glasses before releasing.
 
-Your phone and Mac must be on the same Wi-Fi, with the Mac awake. Use this on a network you trust. The token and voice history are in `~/.budget-app-voice`; delete that folder to get a new token. While this agent is selected it answers everything you ask Even AI, so switch back in the same menu for normal questions. `voice/parse.ts` decides what each sentence means, without an AI model or API key.
+## Voice
 
-## Run locally
+- `voice/server.ts` is a Vite plugin that runs only with `npm run dev`. It isn't in the store package.
+- It accepts OpenAI-style requests at `/v1/chat/completions`, protected by a token.
+- `voice/parse.ts` uses keywords and rules, not an AI model. Add words to `keywords` to teach it new ones.
 
-```sh
-cd budget-app
-npm install
-npm run dev
-```
+## Release
 
-Open the Vite URL in a browser to use the phone interface by itself. For the glasses display, run `npm run simulate` in a second terminal. The simulator uses its own WebView, so enter test expenses in that window to see them on the simulated glasses.
-
-For a paired G2, run `npx evenhub qr --url http://<your-lan-ip>:5173` and scan the QR in the Even Realities App's developer preview. Open the plugin in the phone app to manage the budget and expenses.
-
-Limits are in CAD. A month without its own limits uses the most recent earlier ones. The phone's month picker opens past budgets and expenses. The glasses always show the current month. Data is saved locally through the Even Hub SDK when running in Even Hub and through browser storage in standalone preview. Browser and Even Hub records are separate.
-
-## Build and package
-
-```sh
-npm run build
-npm run pack
-```
-
-`npm run pack` creates `budget-app.ehpk` to upload at hub.evenrealities.com. Raise `version` in `app.json` for every new upload. The voice server is only for development and isn't in the package. `store/` has the icon, screenshots and listing text. `src/budget.ts` owns amounts, dates and totals, `src/main.ts` drives the phone UI and persistence, and `src/glasses.ts` handles the G2 display.
+1. Raise `version` in `app.json` and `package.json`.
+2. Run `npm run pack`.
+3. Upload `budget-app.ehpk` at [hub.evenrealities.com](https://hub.evenrealities.com), promote it to Beta and test it on glasses.
+4. Submit it for review. The store text and images are in `store/`.
