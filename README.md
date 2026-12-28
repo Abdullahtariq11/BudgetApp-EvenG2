@@ -8,7 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![Even Hub SDK](https://img.shields.io/badge/Even%20Hub%20SDK-0.0.16-555)
 
-**Status:** version 1.0.4 is in review for the Even Hub store. You can run it from this repo today, with or without glasses.
+**[Get it on Even Hub](https://hub.evenrealities.com/catalogue/com.abdullahtariq.budgetapp)**, or search for "Bitanry Budget" in Even Hub, inside the Even Realities App. You can also run it from this repo, with or without glasses.
 
 ## Features
 
