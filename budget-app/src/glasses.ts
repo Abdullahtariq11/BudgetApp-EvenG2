@@ -10,7 +10,7 @@ import {
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk'
-import { type Category, type CategorySummary, money, monthLabel, type Summary } from './budget'
+import { type Category, type CategorySummary, daysLeftLabel, money, monthLabel, type Summary } from './budget'
 
 // Text on the glasses has a fixed 27px line, so each bar is drawn on the same 27px grid.
 const lineHeight = 27
@@ -105,7 +105,7 @@ export function glassesText(summary: Summary, entry: Entry | undefined, note: st
     return { ...item, spent: item.spent + cents, remaining: item.remaining === null ? null : item.remaining - cents }
   })
   const total = budget === null || remaining === null ? 'Set limits on phone'
-    : `${displayMoney(Math.abs(remaining))} ${remaining < 0 ? 'over' : 'left'} of ${displayMoney(budget)}`
+    : `${displayMoney(Math.abs(remaining))} ${remaining < 0 ? 'over' : 'left'} · ${daysLeftLabel()}`
   return {
     month: entry ? stepNames[entry.step] : monthLabel(month).split(' ')[0].toUpperCase(),
     total: !entry ? total : entry.step === 'category' ? 'What did you spend on?'

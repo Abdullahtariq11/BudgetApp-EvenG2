@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "preview": "vite preview",
     "pack": "npm run build && evenhub pack app.json dist -o budget-app.ehpk",
     "simulate": "evenhub-simulator http://localhost:5173"

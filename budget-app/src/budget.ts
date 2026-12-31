@@ -35,6 +35,21 @@ export function localDate(date = new Date()) {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+// Inclusive of today: on Jan 28 there are 4 days to go (28th-31st), so "$42 left" can be judged against time left.
+export function daysLeftInMonth(date = new Date()) {
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  return lastDay - date.getDate() + 1
+}
+
+export function daysLeftLabel(date = new Date()) {
+  const days = daysLeftInMonth(date)
+  return days === 1 ? 'last day' : `${days} days to go`
+}
+
+export function daysLeftSentence(date = new Date()) {
+  return daysLeftInMonth(date) === 1 ? 'on the last day of the month' : `with ${daysLeftLabel(date)}`
+}
+
 export function isMonth(value: unknown): value is string {
   return typeof value === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value)
 }
