@@ -1,4 +1,4 @@
-import { categories, money, type Category } from '../src/budget.ts'
+import { categories, daysLeftSentence, money, type Category } from '../src/budget.ts'
 
 export type Balance = { limit: boolean, remaining: number }
 export type Balances = Partial<Record<Category, Balance>>
@@ -70,16 +70,18 @@ export function findCategory(raw: string) {
   return { category: match.category, note: isName ? '' : match.word[0].toUpperCase() + match.word.slice(1) }
 }
 
-export function describe(category: Category, balance: Balance | undefined) {
+export function describe(category: Category, balance: Balance | undefined, date = new Date()) {
   if (!balance) return ''
   if (!balance.limit) return `${category} has no limit.`
-  return balance.remaining < 0 ? `${category} is ${money(-balance.remaining)} over.` : `${category} has ${money(balance.remaining)} left.`
+  return balance.remaining < 0
+    ? `${category} is ${money(-balance.remaining)} over, ${daysLeftSentence(date)}.`
+    : `${category} has ${money(balance.remaining)} left, ${daysLeftSentence(date)}.`
 }
 
 const openApp = 'Open Bitanry Budget once so I can see your budget.'
 const help = 'Try "add 12 dollars for lunch", "can I afford 89 dollars of shopping", or "how much is left for dining".'
 
-export function understand(message: string, balances: Balances, draft: Draft = {}): Reply {
+export function understand(message: string, balances: Balances, draft: Draft = {}, date = new Date()): Reply {
   const text = message.toLowerCase().replace(/[’]/g, "'")
   const amount = findAmount(text)
   const match = findCategory(text)
@@ -95,14 +97,14 @@ export function understand(message: string, balances: Balances, draft: Draft = {
     if (!balance?.limit) return { type: 'say', text: `${category} has no limit, so I can't tell.` }
     const after = balance.remaining - amount
     return { type: 'say', text: after < 0
-      ? `No. ${describe(category, balance)} You'd be ${money(-after)} over.`
-      : `Yes. You'd have ${money(after)} left for ${category}.` }
+      ? `No. ${describe(category, balance, date)} You'd be ${money(-after)} over.`
+      : `Yes. You'd have ${money(after)} left for ${category}, ${daysLeftSentence(date)}.` }
   }
 
   if (/\b(how much|what's left|what is left|left|remaining|balance|status)\b/.test(text) && !amount) {
     if (!known) return { type: 'say', text: openApp }
-    if (match) return { type: 'say', text: describe(match.category, balances[match.category]) }
-    return { type: 'say', text: categories.map(name => describe(name, balances[name])).filter(Boolean).join('\n') }
+    if (match) return { type: 'say', text: describe(match.category, balances[match.category], date) }
+    return { type: 'say', text: categories.map(name => describe(name, balances[name], date)).filter(Boolean).join('\n') }
   }
 
   const wantsToAdd = /\b(add|spent|spend|paid|pay|bought|cost|log|record|put)\b/.test(text)

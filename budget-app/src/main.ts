@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import {
-  amountInput, categories, dayLabel, emptyBudget, isCategory, isDate, isMonth, localDate,
+  amountInput, categories, dayLabel, daysLeftLabel, emptyBudget, isCategory, isDate, isMonth, localDate,
   money, monthLabel, newExpenseId, parseAmount, readBudget, readVersion1, summarize,
   type BudgetData, type Category, type CategorySummary, type Expense, type Limits, type Summary,
 } from './budget'
@@ -120,7 +120,8 @@ function renderPhone() {
   const balance = element('balance')
   balance.textContent = remaining === null ? '—' : money(Math.abs(remaining))
   balance.classList.toggle('over', remaining !== null && remaining < 0)
-  element('balance-label').textContent = remaining === null ? 'No limits set' : remaining < 0 ? 'Over budget' : 'Left in total'
+  element('balance-label').textContent = remaining === null ? 'No limits set'
+    : `${remaining < 0 ? 'Over budget' : 'Left in total'}${selectedMonth === currentMonth ? ` · ${daysLeftLabel()}` : ''}`
   element('usage').hidden = ratio === null
   element<HTMLProgressElement>('progress').value = Math.min(100, (ratio ?? 0) * 100)
   element('percent').textContent = `${Math.round((ratio ?? 0) * 100)}% spent`

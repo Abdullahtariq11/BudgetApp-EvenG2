@@ -87,9 +87,9 @@ The version from the Even Hub store can't receive voice expenses, so use the one
 
 | Say | Example answer |
 |---|---|
-| "How much is left for shopping?" | Shopping has $42 left. |
-| "Can I afford 89 dollars of shopping?" | No. Shopping has $42 left. You'd be $47 over. |
-| "Add 12 dollars for lunch" | Added $12 to Dining. Dining has $53 left. |
+| "How much is left for shopping?" | Shopping has $42 left, with 4 days to go. |
+| "Can I afford 89 dollars of shopping?" | No. Shopping has $42 left, with 4 days to go. You'd be $47 over. |
+| "Add 12 dollars for lunch" | Added $12 to Dining. Dining has $53 left, with 4 days to go. |
 | "Undo" | Removed $12 from Dining. |
 
 While this agent is selected, it answers everything you ask Even AI. Switch back in the same menu for normal questions.
